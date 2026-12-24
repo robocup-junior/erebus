@@ -763,15 +763,20 @@ class Erebus(Supervisor):
         # Process game info commands
         elif robot_message[0] == 'G':
             # Send game info in format:
-            # (G, score, game time left, real time left, battery percent)
+            # (G, score, game time left, real time left, battery_level)
+            battery_level = round(float(self.robot_obj.battery.level), 2)
+            time_remaining = int(max(0, self.max_time - int(self.time_elapsed)))
+            real_time_remaining = max(0, self._max_real_world_time - int(self._real_time_elapsed))
+            score = round(self.robot_obj.get_score(), 2)
+
             self.emitter.send(
                 struct.pack(
                     "c f i i f",
                     bytes("G", "utf-8"),
-                    round(self.robot_obj.get_score(), 2),
-                    self.max_time - int(self.time_elapsed),
-                    self._max_real_world_time - int(self._real_time_elapsed),
-                    round(self.robot_obj.battery.level, 2)
+                    score,
+                    time_remaining,
+                    real_time_remaining,
+                    battery_level
                 )
             )
 
