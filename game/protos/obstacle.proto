@@ -1,4 +1,5 @@
 #VRML_SIM R2025a utf8
+# template language: javascript
 
 PROTO obstacle[
     field SFVec3f    translation       0 0 0
@@ -18,6 +19,13 @@ PROTO obstacle[
 ]
 
 {
+%<
+// Preserve the original model geometry precision after template conversion.
+function modelNumber(value) {
+  return typeof value === "number" ? Number(value.toPrecision(14)) : value;
+}
+>%
+
     DEF OBSTACLE Pose {
 
         %<
@@ -49,7 +57,7 @@ PROTO obstacle[
                                     }
 
                                     geometry DEF CUBESHAPE Box {
-                                        size %<= w >% %<= h >% %<= d >%
+                                        size %<= modelNumber(w) >% %<= modelNumber(h) >% %<= modelNumber(d) >%
                                     }
 
                                 }
@@ -61,7 +69,7 @@ PROTO obstacle[
                                 }
                             %< } >%
 
-                            name "rectangleObstacle%<= id >%"
+                            name "rectangleObstacle%<= modelNumber(id) >%"
                             boundingObject USE CUBESHAPE
                         }
                     %< } >%
@@ -79,8 +87,8 @@ PROTO obstacle[
                                     }
 
                                     geometry DEF CYLINDERSHAPE Cylinder {
-                                        height %<= h >%
-                                        radius %<= r >%
+                                        height %<= modelNumber(h) >%
+                                        radius %<= modelNumber(r) >%
                                     }
 
                                 }
@@ -92,7 +100,7 @@ PROTO obstacle[
                                 }
                             %< } >%
 
-                            name "cylinderObstacle%<= id >%"
+                            name "cylinderObstacle%<= modelNumber(id) >%"
                             boundingObject USE CYLINDERSHAPE
                         }
                     %< } >%
@@ -110,8 +118,8 @@ PROTO obstacle[
                                     }
 
                                     geometry DEF CONESHAPE Cone {
-                                        height %<= h >%
-                                        bottomRadius %<= r >%
+                                        height %<= modelNumber(h) >%
+                                        bottomRadius %<= modelNumber(r) >%
                                     }
 
                                 }
@@ -123,10 +131,10 @@ PROTO obstacle[
                                 }
                             %< } >%
 
-                            name "coneObstacle%<= id >%"
+                            name "coneObstacle%<= modelNumber(id) >%"
                             boundingObject DEF CYLINDERBOUNDS Cylinder {
-                                height %<= h >%
-                                radius %<= r >%
+                                height %<= modelNumber(h) >%
+                                radius %<= modelNumber(r) >%
                             }
                         }
                     %< } >%
@@ -144,7 +152,7 @@ PROTO obstacle[
                                     }
 
                                     geometry DEF SPHERESHAPE Sphere {
-                                        radius %<= h / 2 >%
+                                        radius %<= modelNumber(h / 2) >%
                                         subdivision 5
                                     }
 
@@ -157,7 +165,7 @@ PROTO obstacle[
                                 }
                             %< } >%
 
-                            name "obstacleSphere%<= id >%"
+                            name "obstacleSphere%<= modelNumber(id) >%"
                             boundingObject USE SPHERESHAPE
                         }
                     %< } >%
@@ -172,8 +180,8 @@ PROTO obstacle[
                             }
 
                             geometry DEF CYLINDERSHAPE Cylinder {
-                                height %<= h + 0.005 >%
-                                radius %<= r + offset >%
+                                height %<= modelNumber(h + 0.005) >%
+                                radius %<= modelNumber(r + offset) >%
                             }
                         }
                     %< } >%

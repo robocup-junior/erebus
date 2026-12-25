@@ -1,4 +1,4 @@
-#VRML_SIM R2022b utf8
+#VRML_SIM R2025a utf8
         EXTERNPROTO "../protos/TexturedBackgroundLight.proto"
         EXTERNPROTO "../protos/TexturedBackground.proto"
         EXTERNPROTO "../protos/curvedWall.proto"
@@ -11,6 +11,7 @@
         EXTERNPROTO "../protos/worldTile.proto"
         EXTERNPROTO "../protos/Area4_1.proto"
         EXTERNPROTO "../protos/Area4_2.proto"
+        IMPORTABLE EXTERNPROTO "../protos/SolidPipe.proto"
         IMPORTABLE EXTERNPROTO "../protos/custom_robot.proto"
 
         WorldInfo {
@@ -1491,7 +1492,7 @@
             Fake {
                 translation -0.4144 0 0.030399999999999996
                 rotation 0 -1.0000000000000002 0 1.57
-                name "Fake1"
+                name "Decoy1"
                 type "phi"
                 scoreWorth 0
             }
@@ -1499,7 +1500,7 @@
             Fake {
                 translation -0.44999999999999996 0 0.2344
                 rotation 0 0 0 0
-                name "Fake1"
+                name "Decoy2"
                 type "phi"
                 scoreWorth 0
             }
@@ -1507,7 +1508,7 @@
             Fake {
                 translation -0.3656 0 0.21
                 rotation 0 1.0000000000000002 0 1.57
-                name "Fake2"
+                name "Decoy3"
                 type "omega"
                 scoreWorth 0
             }
@@ -1515,7 +1516,7 @@
             Fake {
                 translation -0.3544 0 -0.27
                 rotation 0 -1.0000000000000002 0 1.57
-                name "Fake2"
+                name "Decoy4"
                 type "phi"
                 scoreWorth 0
             }
@@ -1523,7 +1524,7 @@
             Fake {
                 translation -0.24559999999999998 0 -0.15
                 rotation 0 1.0000000000000002 0 1.57
-                name "Fake2"
+                name "Decoy5"
                 type "phi"
                 scoreWorth 0
             }
@@ -1531,7 +1532,7 @@
             Fake {
                 translation -0.27 0 -0.1256
                 rotation 0 0 0 0
-                name "Fake2"
+                name "Decoy6"
                 type "omega"
                 scoreWorth 0
             }
@@ -1539,7 +1540,7 @@
             Fake {
                 translation -0.32999999999999996 0 -0.005599999999999994
                 rotation 0 0 0 0
-                name "Fake3"
+                name "Decoy7"
                 type "psi"
                 scoreWorth 0
             }
@@ -1547,7 +1548,7 @@
             Fake {
                 translation -0.21 0 -0.1256
                 rotation 0 0 0 0
-                name "Fake3"
+                name "Decoy8"
                 type "omega"
                 scoreWorth 0
             }
@@ -1555,7 +1556,7 @@
             Fake {
                 translation -0.09 0 -0.005599999999999994
                 rotation 0 0 0 0
-                name "Fake6"
+                name "Decoy9"
                 type "phi"
                 scoreWorth 0
             }
@@ -1563,7 +1564,7 @@
             Fake {
                 translation -0.09 0 0.1144
                 rotation 0 0 0 0
-                name "Fake8"
+                name "Decoy10"
                 type "omega"
                 scoreWorth 0
             }
@@ -1571,7 +1572,7 @@
             Fake {
                 translation -0.09 0 0.2344
                 rotation 0 0 0 0
-                name "Fake10"
+                name "Decoy11"
                 type "omega"
                 scoreWorth 0
             }
@@ -1579,7 +1580,7 @@
             Fake {
                 translation 0.1500000000000001 0 -0.1256
                 rotation 0 0 0 0
-                name "Fake11"
+                name "Decoy12"
                 type "psi"
                 scoreWorth 0
             }
@@ -1587,7 +1588,7 @@
             Fake {
                 translation 0.1500000000000001 0 -0.005599999999999994
                 rotation 0 0 0 0
-                name "Fake12"
+                name "Decoy13"
                 type "omega"
                 scoreWorth 0
             }
@@ -1595,7 +1596,7 @@
             Fake {
                 translation 0.1256000000000001 0 -0.03
                 rotation 0 -1.0000000000000002 0 1.57
-                name "Fake12"
+                name "Decoy14"
                 type "phi"
                 scoreWorth 0
             }
@@ -1603,7 +1604,7 @@
             Fake {
                 translation 0.27 0 -0.2944
                 rotation 0 1 0 3.14
-                name "Fake12"
+                name "Decoy15"
                 type "phi"
                 scoreWorth 0
             }
@@ -1611,7 +1612,7 @@
             Fake {
                 translation 0.2944 0 -0.09
                 rotation 0 1.0000000000000002 0 1.57
-                name "Fake15"
+                name "Decoy16"
                 type "phi"
                 scoreWorth 0
             }

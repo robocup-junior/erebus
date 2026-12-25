@@ -1,11 +1,12 @@
-#VRML_SIM R2023b utf8
+#VRML_SIM R2025a utf8
 
 EXTERNPROTO "../protos/TexturedBackgroundLight.proto"
 EXTERNPROTO "../protos/TexturedBackground.proto"
 EXTERNPROTO "../protos/CognitiveTarget.proto"
 EXTERNPROTO "../protos/Victim.proto"
 EXTERNPROTO "../protos/worldTile.proto"
-IMPORTABLE EXTERNPROTO "../protos/custom_robot.proto"
+IMPORTABLE EXTERNPROTO "../protos/SolidPipe.proto"
+        IMPORTABLE EXTERNPROTO "../protos/custom_robot.proto"
 
 WorldInfo {
   basicTimeStep 16
@@ -378,35 +379,35 @@ DEF TARGETGROUP Group {
       rotation 0 1 0 -1.57
       name "Hazard0"
       type "RGKYB"
-      texture "targets/RGKYB"
+      texture "blank"
     }
     CognitiveTarget {
       translation -0.1744 0 -0.24
       rotation 0 1 0 -1.57
       name "Hazard1"
       type "BYRBR"
-      texture "targets/BYRBR"
+      texture "blank"
     }
     CognitiveTarget {
       translation -0.12 0 0.1744
       rotation 0 1 0 0
       name "Hazard2"
       type "RKBYG"
-      texture "targets/RKBYG"
+      texture "blank"
     }
     CognitiveTarget {
       translation 0.054400000000000004 0 -0.24
       rotation 0 1 0 1.57
       name "Hazard3"
       type "RYBGG"
-      texture "targets/RYBGG"
+      texture "blank"
     }
     CognitiveTarget {
       translation 0.054400000000000004 0 -0.12
       rotation 0 1 0 1.57
       name "Hazard4"
       type "KBRGG"
-      texture "targets/KBRGG"
+      texture "blank"
     }
   ]
 }

@@ -1,260 +1,140 @@
-"""bateria.py — Módulo de batería reutilizable para supervisores de Erebus.
-Incluye soporte para consumo pasivo (sensores) y consumo activo de motores V.2.
+"""2027 battery rules, adapted from sebybritez/Bater-a-PRUEBA.
 
-Uso básico
-----------
-En el __init__ del Robot (o cualquier supervisor):
-
-    from bateria import Battery
-    self.battery = Battery(robot_num=self._num, rws=self._erebus.rws)
-
-Para activarla (cuando se detecta el componente Battery en el JSON):
-
-    self.battery.configure(max_energy=100)   # activa + ajusta consumo
-
-En el update loop (ej. update_time_elapsed):
-
-    self.battery.update(time_elapsed, vel_left, vel_right)
-
-Para leer el estado desde afuera:
-
-    self.battery.level          # float, % restante (0.0 — 100.0)
-    self.battery.active         # bool, True si tiene batería
+Retains its speed-proportional calibration: 0.02 percentage points per
+reference 16 ms at full speed. This is a game model, not electrical physics.
+All rates come from the supervisor's configuration, never controller data.
 """
-
-from __future__ import annotations
-import os
-from typing import Optional
-
-from ConsoleLog import Console
+from pathlib import Path
+import math
+import json
 
 
 class Battery:
-    """Gestiona el nivel de batería de un robot individual con consumo pasivo y activo (motores).
+    REFERENCE_STEP = 0.016
 
-    Es completamente independiente de la clase Robot: sólo necesita el
-    número de robot y una referencia al RobotWindowSender (rws) para
-    poder enviar actualizaciones a la ventana HTML.
-
-    Args:
-        robot_num (int): Índice del robot (0 o 1).
-        rws: Instancia de RobotWindowSender (erebus.rws).
-        consumo_por_segundo (float): % descontado por segundo de simulación.
-            Por defecto 0.016 (% / s).
-    """
-
-    DEFAULT_CONSUMO: float = 0.0     # % por segundo de consumo pasivo base (se calcula de Battery_Per_Step)
-    PRINT_INTERVAL: float = 0.2      # intervalo de actualización en segundos (más fluido)
-
-    def __init__(
-        self,
-        robot_num: int,
-        rws,
-        consumo_por_segundo: float = DEFAULT_CONSUMO,
-    ) -> None:
-        self._num: int = robot_num
+    def __init__(self, robot_num, rws, config_path=None):
+        self._num = robot_num
         self._rws = rws
-
-        self.active: bool = True                # Siempre activa
-        self.has_battery_pack: bool = False     # True si tiene el componente Battery en el JSON
-        self.level: float = 100.0               # % de batería restante
-        self.consumo_por_segundo: float = consumo_por_segundo
-
-        # Parámetros de consumo activo de motores V.2
-        self.base_motor_drain_per_step: float = 0.0
-        self.motor_drain_per_step: float = 0.0   # % por TIME_STEP (16ms) a vel. max
-        self.motor_max_velocity: float = 6.28     # rad/s max
-
-        # Consumo pasivo constante por TIME_STEP (cargado desde Battery_Per_Step)
-        self.base_battery_per_step: float = 0.0   # % base cargado desde config
-        self.battery_per_step: float = 0.0        # % activo escalado según componentes
-
-        # Tiempo (segundos) parado en un tile de contacto para recargar al 100%
-        self.change_battery_time: float = 10.0
-
-        self._last_time: Optional[float] = None        # último step procesado
-        self._last_print: Optional[float] = None       # último envío a la UI
-        self._last_sent_level: float = 100.0
-
-        self.sensor_costs: dict[str, float] = {}
-
-        self.load_config()
-
-    def load_config(self) -> None:
-        """Carga parámetros de configuración de energía si existe sensorEnergyConfig.txt."""
-        base_dir = os.path.dirname(os.path.abspath(__file__))
-        config_path = os.path.join(base_dir, "sensorEnergyConfig.txt")
-        if not os.path.isfile(config_path):
-            return
-
-        self.sensor_costs = {}
-        try:
-            with open(config_path, "r", encoding="utf-8") as f:
-                for line in f:
-                    line = line.strip().rstrip(",")
-                    if not line or line.startswith("#"):
-                        continue
-                    if "=" in line:
-                        k, v = line.split("=", 1)
-                        k = k.strip()
-                        try:
-                            val = float(v.strip())
-                            k_norm = k.lower().replace(" ", "").replace("_", "")
-                            if k_norm == "motordrainperstep":
-                                self.base_motor_drain_per_step = max(0.0, val)
-                                self.motor_drain_per_step = self.base_motor_drain_per_step
-                            elif k_norm == "motormaxvelocity":
-                                self.motor_max_velocity = max(0.1, val)
-                            elif k_norm == "batteryperstep":
-                                self.base_battery_per_step = max(0.0, val)
-                                self.battery_per_step = self.base_battery_per_step
-                            elif k_norm in ("battery"):
-                                pass
-                            elif k_norm == "changebatterytime":
-                                self.change_battery_time = max(0.0, val)
-                            else:
-                                self.sensor_costs[k_norm] = max(0.0, val)
-                        except ValueError:
-                            pass
-        except Exception:
-            pass
-
-        # Calcular consumo por segundo base a partir de Battery_Per_Step:
-        # Por step (16ms = 0.016s), consume battery_per_step (ej: 0.016%).
-        # En 1 segundo (62.5 steps), consume (battery_per_step / 0.016) (ej: 1.0%/s).
-        self.consumo_por_segundo = round(self.base_battery_per_step / 0.016, 6)
-
-    # ------------------------------------------------------------------
-    # API pública
-    # ------------------------------------------------------------------
-
-    def configure(
-        self,
-        has_component: bool = False,
-        max_energy: float = 100.0,
-        robot_json: Optional[dict] = None
-    ) -> None:
-        """Configura la batería según si tiene o no el componente Battery y sus sensores.
-
-        - Si NO tiene componente (has_component=False): recibe batería estándar de regalo.
-        - Si SÍ tiene componente (has_component=True): consume la mitad (dura el doble).
-        - Suma el consumo pasivo individual de cada sensor equipado según sensorEnergyConfig.txt.
-
-        Args:
-            has_component (bool): True si el robot equipó el componente Battery.
-            max_energy (float): Valor de maxEnergy del componente Battery.
-            robot_json (dict, optional): Diccionario del JSON del robot con los componentes equipados.
-        """
-        self.active = True
-        self.has_battery_pack = has_component
         self.level = 100.0
+        self._last_sent = None
+        self._last_send_time = -1.0
+        self._contact = None
+        self._stationary_since = None
+        self._replaced = False
         self._last_time = None
-        self._last_print = None
-        self._last_sent_level = 100.0
+        path = Path(config_path) if config_path else Path(__file__).with_name('sensorEnergyConfig.txt')
+        self.settings = {}
+        for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+            line = line.split('#', 1)[0].strip().rstrip(',')
+            if not line:
+                continue
+            key, text = line.split('=', 1)
+            value = float(text)
+            if not math.isfinite(value) or value < 0:
+                raise ValueError(f'Invalid energy setting at {path}:{number}')
+            self.settings[key.strip().lower().replace('_', '').replace(' ', '')] = value
+        self.motor_max_velocity = self.settings['motormaxvelocity']
+        self.motor_rate = self.settings['motordrainperstep'] / self.REFERENCE_STEP
+        self.passive_rate = self.settings['batteryperstep'] / self.REFERENCE_STEP
+        self.change_battery_time = self.settings['changebatterytime']
+        self.swamp_multiplier = self.settings['swampmultiplier']
+        if self.motor_max_velocity <= 0 or self.change_battery_time <= 0 or self.swamp_multiplier <= 1:
+            raise ValueError('Energy configuration requires positive speed/replacement time and swamp multiplier > 1')
 
-        # Calcular consumo pasivo a partir de los sensores instalados en el JSON
-        sensor_drain = 0.0
-        if robot_json and isinstance(robot_json, dict):
-            for comp_key, comp_val in robot_json.items():
-                if isinstance(comp_val, dict):
-                    raw_name = comp_val.get("name", "")
-                    norm_name = raw_name.lower().replace(" ", "").replace("_", "")
-                    if norm_name in self.sensor_costs:
-                        cost = self.sensor_costs[norm_name]
-                        sensor_drain += cost
-                        if cost > 0:
-                            Console.log_info(
-                                f"[Robot {self._num}] Sensor equipado: {raw_name} ({comp_key}) -> +{cost:.6f} %/s"
-                            )
-
-        # Base pasiva = consumo pasivo de Battery_Per_Step + suma de sensores equipados
-        base_passive = (self.base_battery_per_step / 0.016) + sensor_drain
-
-        if has_component:
-            mult = (100.0 / max_energy) * 0.5
-            self.consumo_por_segundo = round(base_passive * mult, 6)
-            self.motor_drain_per_step = self.base_motor_drain_per_step * mult
-            self.battery_per_step = self.base_battery_per_step * mult
-            Console.log_info(
-                f"[Robot {self._num}] Batería MEJORADA equipada (maxEnergy={max_energy}). "
-                f"Consumo a mitad de velocidad (duración x2): pasivo={self.consumo_por_segundo:.6f} %/s, "
-                f"motores={self.motor_drain_per_step:.4f} %/step"
-            )
-        else:
-            self.consumo_por_segundo = round(base_passive, 6)
-            self.motor_drain_per_step = self.base_motor_drain_per_step
-            self.battery_per_step = self.base_battery_per_step
-            Console.log_info(
-                f"[Robot {self._num}] Batería ESTÁNDAR de regalo activada. "
-                f"Consumo normal: pasivo={self.consumo_por_segundo:.6f} %/s, "
-                f"motores={self.motor_drain_per_step:.4f} %/step"
-            )
-
-        sim_freq = 1000.0 / 16.0
-        motor_max_rate = sim_freq * self.motor_drain_per_step
-        total_max = self.consumo_por_segundo + motor_max_rate
-
-    def deactivate(self) -> None:
-        """Desactiva la batería."""
-        self.active = False
+    def reset(self, time_elapsed=0.0, sensor_types=()):
         self.level = 100.0
-        self._last_time = None
-        self._last_print = None
-
-    def recharge_full(self) -> None:
-        """Recarga la batería al 100%."""
-        self.level = 100.0
+        self._last_time = time_elapsed
+        self._last_sent = None
+        self._contact = None
+        self._stationary_since = None
+        self._replaced = False
+        self.sensor_rate = sum(self.settings.get(name.lower(), 0.0) for name in sensor_types)
+        self.publish(time_elapsed, force=True)
 
     @property
-    def is_depleted(self) -> bool:
-        """Indica si la batería está activa y se ha agotado por completo."""
-        return self.active and self.level <= 0.0
+    def is_depleted(self):
+        return self.level <= 0.0
 
-    def calculate_motor_drain(self, vel_left: float, vel_right: float, dt: float) -> float:
-        """Calcula el consumo de energía activo de los motores proporcional a la velocidad."""
-        if self.motor_max_velocity <= 0 or dt <= 0:
-            return 0.0
+    def publish(self, time_elapsed, force=False):
+        value = round(self.level, 2)
+        if force or (value != self._last_sent and time_elapsed - self._last_send_time >= 0.2):
+            self._rws.send('batteryUpdate', f'{self._num},{value:.2f}')
+            self._last_sent = value
+            self._last_send_time = time_elapsed
 
-        factor = (abs(vel_left) + abs(vel_right)) / (2.0 * self.motor_max_velocity)
-        factor = min(1.0, max(0.0, factor))
-
-        sim_freq = 1000.0 / 16.0  # 62.5 Hz (asumiendo TIME_STEP=16ms)
-        rate_per_second = sim_freq * self.motor_drain_per_step * factor
-        return rate_per_second * dt
-
-    def update(self, time_elapsed: float, vel_left: float = 0.0, vel_right: float = 0.0) -> None:
-        """Descuenta batería (pasivo + activo de motores) y envía el nivel actualizado a la ventana HTML.
-
-        Args:
-            time_elapsed (float): Tiempo transcurrido de simulación (en segundos).
-            vel_left (float): Velocidad angular de la rueda izquierda en rad/s.
-            vel_right (float): Velocidad angular de la rueda derecha en rad/s.
-        """
-        if not self.active:
-            return
-
-        # Primer step: inicializar referencias de tiempo
+    def update(self, time_elapsed, wheel_speeds, in_swamp=False):
         if self._last_time is None:
-            self._last_time = time_elapsed
-            self._last_print = time_elapsed
-            return
+            self.reset(time_elapsed)
+        dt = time_elapsed - self._last_time
+        if not math.isfinite(dt) or dt < 0:
+            raise ValueError('Battery clock must advance monotonically')
+        if not wheel_speeds or any(not math.isfinite(v) for v in wheel_speeds):
+            raise ValueError('Battery requires measured wheel speeds')
+        # Pair-equivalent sum preserves the reference rate for two wheels;
+        # additional powered wheels cannot reduce consumption by averaging.
+        factor = sum(min(abs(v) / self.motor_max_velocity, 1.0) for v in wheel_speeds) / 2.0
+        motor_drain = self.motor_rate * factor
+        if in_swamp:
+            motor_drain *= self.swamp_multiplier
+        self.level = max(0.0, self.level - dt * (self.passive_rate + self.sensor_rate + motor_drain))
+        self._last_time = time_elapsed
+        self.publish(time_elapsed, force=self.is_depleted)
 
-        # Descontar consumo pasivo y activo
-        dt: float = time_elapsed - self._last_time
-        if dt > 0:
-            passive_drain = self.consumo_por_segundo * dt
-            motor_drain = self.calculate_motor_drain(vel_left, vel_right, dt)
-            total_drain = passive_drain + motor_drain
+    def contact(self, tile, stationary, time_elapsed):
+        """Require a continuous stop on this particular tile; never revive zero."""
+        if tile is not self._contact:
+            self._contact = tile
+            self._stationary_since = None
+            self._replaced = False
+        if tile is None or not stationary:
+            self._stationary_since = None
+            self._replaced = False
+            return False
+        if self.is_depleted or self._replaced:
+            return False
+        if self._stationary_since is None:
+            self._stationary_since = time_elapsed
+        if time_elapsed - self._stationary_since >= self.change_battery_time:
+            self.level = 100.0
+            self._replaced = True
+            self.publish(time_elapsed, force=True)
+            return True
+        return False
 
-            self.level -= total_drain
-            self.level = max(self.level, 0.0)
-            self._last_time = time_elapsed
 
-        # Enviar al HTML si cambió al menos 0.01% o se agotó
-        time_to_print = self._last_print is None or (time_elapsed - self._last_print >= self.PRINT_INTERVAL)
-        level_changed = abs(self._last_sent_level - self.level) >= 0.01
+class WheelSpeedMonitor:
+    """Observe wheel bodies through the named-node API shared by both engines."""
+    def __init__(self, robot):
+        self.robot = robot
+        names = [f'EREBUS_WHEEL_{i}' for i in range(1, 5)]
+        self.wheel_names = [name for name in names if robot.getFromProtoDef(name) is not None]
+        if not self.wheel_names:
+            self.wheel_names = [name for name in ('EPUCK_LEFT_WHEEL', 'EPUCK_RIGHT_WHEEL')
+                                if robot.getFromProtoDef(name) is not None]
+        if not self.wheel_names:
+            raise ValueError('No measurable wheels: regenerate this robot from its JSON')
 
-        if (time_to_print and level_changed) or self.level <= 0.0:
-            self._rws.send("batteryUpdate", f"{self._num},{self.level:.2f}")
-            self._last_print = time_elapsed
-            self._last_sent_level = self.level
+    @property
+    def wheels(self):
+        # PROTO parameter updates invalidate internal handles, including after
+        # placing the robot. Reacquire up to four named nodes, not cached refs.
+        wheels = [self.robot.getFromProtoDef(name) for name in self.wheel_names]
+        if any(node is None for node in wheels):
+            raise ValueError('A wheel body is unavailable')
+        return wheels
+
+    def speeds(self):
+        chassis = self.robot.getVelocity()[3:6]
+        return [math.sqrt(sum((v - c) ** 2 for v, c in zip(wheel.getVelocity()[3:6], chassis)))
+                for wheel in self.wheels]
+
+
+def sensor_types_from_proto(path):
+    """Read the accepted device inventory from the organizer-owned model source."""
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.startswith("# energy_sensors: "):
+            values = json.loads(line.partition(": ")[2])
+            if isinstance(values, list) and all(isinstance(v, str) for v in values):
+                return values
+            raise ValueError("Invalid sensor inventory in robot model")
+    raise ValueError("Robot has no energy inventory: regenerate it from its JSON")

@@ -1,4 +1,5 @@
 #VRML_SIM R2025a utf8
+# template language: javascript
 
 # tags: static
 PROTO Fake [
@@ -9,6 +10,13 @@ PROTO Fake [
 	field SFInt32    scoreWorth        10
 ]
 {
+%<
+// Preserve the original model geometry precision after template conversion.
+function modelNumber(value) {
+  return typeof value === "number" ? Number(value.toPrecision(14)) : value;
+}
+>%
+
 	%<
 		let filename = "";
 		if (fields.type.value === "omega") {
@@ -37,13 +45,13 @@ PROTO Fake [
 									emissiveColor 1 1 1
 								}
 								geometry Box {
-									size 0.016 0.016 0.0002
+									size 0.02 0.02 0.0002
 								}
 							}
 						]
 					}
 					Transform {
-						scale 0.0008 0.0008 0.0008
+						scale 0.001 0.001 0.001
 						translation 0 0 0
 						children [
 							Shape {
@@ -52,17 +60,17 @@ PROTO Fake [
 									emissiveIntensity 0
 								}
 								geometry Mesh {
-									url [ "%<= filename >%" ]
+									url [ "%<= modelNumber(filename) >%" ]
 								}
 							}
 						]
 					}
 				]
 				name IS name
-				
+
 			}
 		]
 	}
-	
+
 }
 

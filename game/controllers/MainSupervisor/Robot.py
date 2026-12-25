@@ -1,3 +1,4 @@
+# Erebus customizations by Peyman Yousefi; original RoboCupJunior credits retained.
 from __future__ import annotations
 from typing import Any, Optional
 from typing import TYPE_CHECKING
@@ -15,10 +16,13 @@ from controller import Field
 
 from Controller import Controller
 from ConsoleLog import Console
+from Recorder import Recorder
 from Tile import Checkpoint, StartTile, TileManager, Swamp
 from Config import Config
 from ErebusObject import ErebusObject
-from battery import Battery
+from battery import Battery, WheelSpeedMonitor, sensor_types_from_proto
+from Tools import get_file_path
+
 
 
 if TYPE_CHECKING:
@@ -60,7 +64,6 @@ class RobotHistory(ErebusObject, Queue):
         self.master_history: list[tuple[str, str]] = []
 
         self.time_elapsed: float = 0.0
-        self.display_to_recording_label: bool = False
 
     def _update_master_history(self, data: str) -> tuple[str, str]:
         """Update the master history, storing data as (game time, event data)
@@ -93,14 +96,7 @@ class RobotHistory(ErebusObject, Queue):
         # Send the event data to the robot window to update the ui
         self._erebus.rws.send("historyUpdate", ",".join(record))
 
-        if self.display_to_recording_label:
-            history_label: str = ""
-            histories: list[tuple[str, str]] = list(
-                reversed(self.master_history))
-            for h in range(min(len(histories), 5)):
-                history_label = (f"[{histories[h][0]}] {histories[h][1]}\n"
-                                 f"{history_label}")
-            self._erebus.setLabel(2, history_label, 0.7, 0, 0.05, 0xfbc531, 0.2) # type: ignore
+        Recorder.update_events(self._erebus)
 
 
 class Robot(ErebusObject):
@@ -115,7 +111,9 @@ class Robot(ErebusObject):
             erebus (Erebus): Erebus supervisor game object
         """
         super().__init__(erebus)
-        self.battery = Battery(robot_num=0, rws=self._erebus.rws)
+        
+        self.battery = Battery(0, self._erebus.rws)
+        self._wheel_monitor = None
         self._wb_node: Node
         self.wb_translationField: Field
         self.wb_rotationField: Field
@@ -133,11 +131,6 @@ class Robot(ErebusObject):
         self._stopped: bool = False
         self._robot_time_stopped: float = 0
         self._stopped_time: Optional[float] = None
-
-        # Contact tile tracking (recharges battery after ChangeBatteryTime)
-        self._in_contact: bool = False
-        self._contact_entry_time: Optional[float] = None
-        self._contact_recharged: bool = False
 
         self.message: list[Any] = []
         self.map_data = np.array([])
@@ -177,6 +170,7 @@ class Robot(ErebusObject):
         """Stops the inertia of the robot and its descendants.
         """
         self._wb_node.resetPhysics()
+        self.battery.contact(None, False, self._erebus.time_elapsed)
         
     def remove_node(self) -> None:
         """Removes the robot from the Webots scene tree
@@ -192,6 +186,10 @@ class Robot(ErebusObject):
         self._wb_node: Node = node
         self.wb_translationField: Field = self._wb_node.getField('translation')
         self.wb_rotationField: Field = self._wb_node.getField('rotation')
+        self._wheel_monitor = WheelSpeedMonitor(node)
+        sensor_types = sensor_types_from_proto(get_file_path(
+            'protos/custom_robot.proto', '../../protos/custom_robot.proto'))
+        self.battery.reset(self._erebus.time_elapsed, sensor_types)
 
     def set_max_velocity(self, vel: float) -> None:
         """Set the max angular velocity the robot can move at.
@@ -343,12 +341,15 @@ class Robot(ErebusObject):
         """
 
         # Get length of bytes
+        self.message = []
         data_len: int = len(received_data)
         Console.log_debug(f"Data: {received_data} with length {data_len}")
         try:
             if data_len == 1:
                 tup = struct.unpack('c', received_data)
-                self.message = [tup[0].decode("utf-8")]
+                command = tup[0].decode("utf-8")
+                if command in ("E", "M", "L", "G"):
+                    self.message = [command]
             # Victim identification bytes data should be of length = 9
             elif data_len == 9:
                 # Unpack data
@@ -391,61 +392,6 @@ class Robot(ErebusObject):
             Console.log_err("Incorrect data format sent")
             Console.log_err(str(e))
 
-    def _getWheelVelocities(self) -> tuple:
-        """
-        Obtiene las velocidades de las ruedas (velLeft, velRight) en rad/s.
-        Primero intenta leerlas del campo customData del robot (velocidad real comandada a los motores).
-        Si no estan disponibles, calcula la velocidad equivalente a partir de la fisica del chasis.
-        """
-        velLeft: float = 0.0
-        velRight: float = 0.0
-        try:
-            if hasattr(self, '_wb_node') and self._wb_node is not None:
-                # 1. Intentar leer del campo customData (precisión exacta de motores incluso al topar paredes)
-                custom_data_field = self._wb_node.getField('customData')
-                if custom_data_field is not None:
-                    custom_data = custom_data_field.getSFString()
-                    if custom_data and ',' in custom_data:
-                        parts = custom_data.split(',')
-                        if len(parts) >= 2:
-                            try:
-                                vL = float(parts[0])
-                                vR = float(parts[1])
-                                return (abs(vL), abs(vR))
-                            except ValueError:
-                                pass
-
-                # 2. Respaldo por fisica de Webots (si el controlador no usa customData)
-                velocity: list = self._wb_node.getVelocity()
-                if velocity and len(velocity) >= 6:
-                    vx, vy, vz = velocity[0], velocity[1], velocity[2]
-                    linearSpeed: float = (vx * vx + vz * vz) ** 0.5
-                    wy: float = abs(velocity[4])
-                    wheelRadius: float = 0.0205
-                    wheelDistHalf: float = 0.026
-                    linearWheelRad: float = linearSpeed / wheelRadius
-                    rotationalWheelRad: float = wy * (wheelDistHalf / wheelRadius)
-                    totalWheelRad: float = min(6.28, linearWheelRad + rotationalWheelRad)
-                    velLeft = totalWheelRad
-                    velRight = totalWheelRad
-        except Exception:
-            pass
-        return (velLeft, velRight)
-
-    def freezeRobot(self) -> None:
-        """
-        Congela y detiene al robot en su posicion actual cuando la bateria llega a 0%.
-        """
-        try:
-            if hasattr(self, '_wb_node') and self._wb_node is not None:
-                self._wb_node.setVelocity([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
-                wheelMultField = self._wb_node.getField('wheel_mult')
-                if wheelMultField is not None:
-                    wheelMultField.setSFFloat(0.0001)
-                self._wb_node.resetPhysics()
-        except Exception as freezeError:
-            Console.log_err(f"[Robot {self._num}] Error al congelar robot: {freezeError}")
-
     def update_time_elapsed(self, time_elapsed: float) -> None:
         """Updates the robot's history with the current time elapsed. Used to
         keep the history's record timestamps up to date.
@@ -454,21 +400,6 @@ class Robot(ErebusObject):
             time_elapsed (float): Current time elapsed (in seconds)
         """
         self.history.time_elapsed = time_elapsed
-        vel_left, vel_right = self._getWheelVelocities()
-        self.battery.update(time_elapsed, vel_left, vel_right)
-        
-        # Opción B (ACTIVA): No congelamos físicamente el robot antes de removerlo.
-        # El robot se retira de la simulación mediante _robot_quit(True) en MainSupervisor.py,
-        # teniendo exactamente el mismo comportamiento que al acabarse el tiempo reglamentario.
-        #
-        # Opción A (PARA PROBAR A FUTURO EN PALABRAS):
-        # Si se desea que el robot se quede quieto y visible en la pista donde murió:
-        # 1) Descomentar la llamada a self.freezeRobot() aquí abajo.
-        # 2) En MainSupervisor.py (_robot_quit), evitar llamar a remove_node() para que el
-        #    chasis no desaparezca de la pista, pero manteniendo in_simulation = False y el guardado de logs.
-        #
-        # if self.battery.is_depleted:
-        #     self.freezeRobot()
 
     def update_config(self, config: Config) -> None:
         """Update the robot with new config data. Used to sure settings if
@@ -477,7 +408,6 @@ class Robot(ErebusObject):
         Args:
             config (Config): Config object
         """
-        self.history.display_to_recording_label = config.recording
         self.controller.update_keep_controller_config(config)
 
     def reset_proto(self, manual: bool = False) -> None:
@@ -540,47 +470,16 @@ class Robot(ErebusObject):
                                 multiplier=TileManager.ROOM_MULT[room_num])
 
     def update_in_swamp(self, in_swamp: Swamp, default_multiplier: float) -> None:
-        """Updates the game's timer countdown multiplier when in a swamp.
-
-        Args:
-            in_swamp (Swamp): A Swamp object if the robot has entered a swamp, None otherwise
-            default_multiplier (float): Default time multiplier
-        """
-        # Check if robot is in swamp
-        if self.in_swamp != in_swamp:
+        """Swamps affect battery drain, never the 2027 match clock."""
+        if self.in_swamp is not in_swamp:
             self.in_swamp = in_swamp
-            if self.in_swamp is not None:
-                # Update time multiplier 
-                self._erebus.set_time_multiplier(in_swamp.multiplier)
-                # Update history
-                self.history.enqueue(f"Entered swamp (multiplier: {in_swamp.multiplier})")
-                # Increment swamp multiplier
-                in_swamp.increment_multiplier()
-            else:
-                # Reset time multiplier
-                self._erebus.set_time_multiplier(default_multiplier)
-                # Update history
-                self.history.enqueue("Exited swamp,")
+            self.history.enqueue("Entered swamp" if in_swamp else "Exited swamp")
 
-    def update_in_contact(self, in_contact: bool) -> None:
-        """Updates the robot's contact tile status. If the robot has remained
-        on a contact tile for `Battery.change_battery_time` seconds, its
-        battery is recharged to 100%.
+    def update_battery(self, time_elapsed: float) -> None:
+        self._measured_wheel_speeds = self._wheel_monitor.speeds()
+        self.battery.update(time_elapsed, self._measured_wheel_speeds,
+                            self.in_swamp is not None)
 
-        Args:
-            in_contact (bool): True if the robot is currently on a contact
-            tile, False otherwise
-        """
-        if not in_contact:
-            self._contact_recharged = False
-            self._in_contact = False
-            return
-
-        self._in_contact = True
-        stopped_time: float = self.time_stopped()
-        
-        if not self._contact_recharged:
-            if stopped_time >= self.battery.change_battery_time:
-                self.battery.recharge_full()
-                self._contact_recharged = True
-                self.history.enqueue("Battery Changed")
+    def update_in_contact(self, tile) -> None:
+        if self.battery.contact(tile, self._is_stopped(), self._erebus.time_elapsed):
+            self.history.enqueue("Battery replaced")

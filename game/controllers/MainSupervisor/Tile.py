@@ -379,10 +379,8 @@ class TileManager(ErebusObject):
         for the configured `ChangeBatteryTime` duration
         """
         # Check if the robot is in a contact tile
-        contact: bool = any(
-            c.check_position(self._erebus.robot_obj.position)
-            for c in self.contacts
-        )
+        contact = next((c for c in self.contacts
+                        if c.check_position(self._erebus.robot_obj.position)), None)
 
         self._erebus.robot_obj.update_in_contact(contact)
 
