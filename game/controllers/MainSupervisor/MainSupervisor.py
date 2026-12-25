@@ -74,7 +74,7 @@ class Erebus(Supervisor):
 
         # Version info
         self._stream = 27
-        self.version = "27.0-draft.2"
+        self.version = "27.0.0"
 
         # Start controller uploader
         uploader: Thread = Thread(target=ControllerUploader.start, daemon=True)
