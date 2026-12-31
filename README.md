@@ -8,7 +8,7 @@
 
 <h3><a href="#quick-start">Quick start · Install &amp; run</a></h3>
 
-**[Download 27.0.0](https://github.com/robocup-junior/erebus/releases/download/v27.0.0/Erebus-27.0.0-Webots-R2025a.zip)** · [Release notes](https://github.com/robocup-junior/erebus/releases/tag/v27.0.0)
+**[Download 27.0.0](https://github.com/robocup-junior/erebus/releases/download/v27.0.0/Erebus-27.0.0-Webots-R2025a.zip)** · [Release notes](docs/releases/27.0.0.md) · [PDF guide](docs/README-2027.pdf)
 
 [Match Studio](#match-studio) · [2027 rules](#2027-rules) · [Versions](#versions) · [Support](#support-and-contributions)
 
@@ -71,9 +71,9 @@ Choose the release for your competition season and install the corresponding ver
 | 2027 | [v27.0.0](https://github.com/robocup-junior/erebus/releases/tag/v27.0.0) | R2025a | [`2027_WebotsR2025a`](https://github.com/robocup-junior/erebus/tree/2027_WebotsR2025a) |
 | 2026 | [v26.1](https://github.com/robocup-junior/erebus/releases/tag/v26.1) | R2023b | [`v26.1` tag](https://github.com/robocup-junior/erebus/tree/v26.1) |
 
-![Current 2027 Match Studio supervisor, captured at 360 CSS pixels with setup and match controls](docs/media/supervisor-overview.png)
+![Match Studio running 2027_d1r1 with 100 points, 58.7% battery, five minutes remaining and 15 events](docs/media/supervisor-overview.png)
 
-*Example views of the supervisor, replay and map-review tools. Setup and battery readings are illustrative; the sample map includes three reporting errors.*
+*Three minutes into a scripted scoring test on `2027_d1r1`, the robot has earned 100 points from six victim reports and one checkpoint. Match Studio shows five minutes remaining and 58.7% battery.*
 
 ## Match Studio
 
@@ -90,6 +90,8 @@ Match Studio keeps score, battery, clocks, controls and events together. Setup p
 | Webots HUD | Independently show score, time and the latest three events, including in the replay. |
 | File handling | Retain uploaded files after Reset, optionally refresh a local controller source before Run, and recover from missing files or invalid robot JSON. |
 | External controllers | Use the existing remote controls, with visible connection errors and duplicate-start protection. |
+
+*The animated walkthroughs were recorded during development and may show earlier version labels.*
 
 ![Updated setup walkthrough: Robot Setup, controller source refresh, Advanced Setup and cyan-field search](docs/media/setup-walkthrough.gif)
 
@@ -192,9 +194,9 @@ For competition requirements, see the [official RoboCupJunior Rescue Simulation 
 | Match duration | Up to **480 simulated seconds**, with a **600-second real-world limit**. Exit, give-up or battery depletion can end a run earlier. |
 | Match ending | Exit eligibility, map bonus and rounding are evaluated by the supervisor. The final map award is included in the completed score. |
 
-![Current battery display showing remaining energy, low battery and replacement](docs/media/battery-2027.gif)
+![Low battery warning at 4.9% with 55 points and 7 minutes 16 seconds left](docs/media/low-battery.png)
 
-*Example battery display: remaining charge, low battery and replacement on a cyan tile.*
+*In a separate test run, the battery fell to 4.9% with 7:16 still on the clock.* [Watch the battery replacement walkthrough](docs/media/battery-2027.gif)
 
 ### Organizer battery configuration
 
@@ -285,10 +287,10 @@ Use the existing robot customizer with a **3,000-point component budget** for th
 ## Credits and licensing
 
 - Erebus is developed by the [RoboCupJunior Erebus maintainers and contributors](https://github.com/robocup-junior/erebus/graphs/contributors).
-- [Peyman Yousefi](https://github.com/peymanyousefi3) developed Match Studio and the fork changes integrated into the official 2027 release. See the [integration pull request](https://github.com/robocup-junior/erebus/pull/23).
-- The 2027 integration draws on earlier Erebus 2027 work and the [Bater-a-PRUEBA battery implementation](https://github.com/sebybritez/Bater-a-PRUEBA/tree/Webots_2025a).
+- [Peyman Yousefi](https://github.com/peymanyousefi3) developed [Match Studio](https://github.com/robocup-junior/erebus/pull/23), including the referee interface, replays, HUD and map review.
+- The 2027 battery system draws on [Bater-a-PRUEBA](https://github.com/sebybritez/Bater-a-PRUEBA/tree/Webots_2025a).
 - [Cyberbotics](https://cyberbotics.com/) develops the Webots simulation platform.
 
-See [NOTICE.md](NOTICE.md) for the original fork's attribution and licensing notices and the [bundled asset notices](game/plugins/robot_windows/MainSupervisorWindow/assets/) for third-party interface assets.
+See [NOTICE.md](NOTICE.md) for contributor credits and third-party licences.
 
-[Erebus website](https://erebus.rcj.cloud/) · [Official releases](https://github.com/robocup-junior/erebus/releases) · [Match Studio development history](CHANGELOG.md)
+[Erebus website](https://erebus.rcj.cloud/) · [Official releases](https://github.com/robocup-junior/erebus/releases) · [Changelog](CHANGELOG.md)

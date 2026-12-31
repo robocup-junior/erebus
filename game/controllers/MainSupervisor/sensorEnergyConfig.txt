@@ -26,5 +26,5 @@ Battery_Per_Step = 0.00,
 # Set ChangeBatteryTime to 5, 10, or another positive duration; restart the supervisor after editing.
 ChangeBatteryTime = 5
 
-# Organizer policy: fixed swamp battery-drain multiplier (draft does not prescribe a number).
+# Organizer-configurable multiplier for battery drain in swamps.
 SwampMultiplier = 5

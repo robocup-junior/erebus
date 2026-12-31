@@ -1,27 +1,18 @@
 # Attribution and licensing
 
-## Original project
+[RoboCupJunior Erebus maintainers and contributors](https://github.com/robocup-junior/erebus/graphs/contributors) develop and maintain Erebus, including the simulator, competition rules implementation, robot generator, maps, examples and documentation.
 
-This repository is a fork of [RoboCupJunior Erebus](https://github.com/robocup-junior/erebus), based on the official [`v26.1` tag](https://github.com/robocup-junior/erebus/tree/v26.1), commit `a53a7965c8c0c594196aad111b486ca979e063a2`.
+- [Peyman Yousefi](https://github.com/peymanyousefi3) developed [Match Studio](https://github.com/robocup-junior/erebus/pull/23), including the referee interface, match replays, heads-up display and map review.
+- The 2027 battery system draws on the work of the [Bater-a-PRUEBA contributors](https://github.com/sebybritez/Bater-a-PRUEBA/tree/Webots_2025a).
+- [Cyberbotics](https://cyberbotics.com/) develops Webots, the simulation platform used by Erebus.
 
-Erebus and its original simulator, rules implementation, robot model generation, maps, examples and documentation remain the work of the RoboCupJunior Erebus maintainers and their contributors. Webots is developed by Cyberbotics. This fork is independently maintained and is not an official RoboCupJunior release or endorsement.
+## Licensing
 
-## 2027 reference implementation
+Erebus has no repository-wide licence. Existing source and asset notices remain in effect. Contact the relevant rights holders if you need permission to reuse or redistribute code or assets.
 
-The 2027 integration draws on the official Erebus `2027_WebotsR2025a` branch and the battery implementation supplied by [sebybritez/Bater-a-PRUEBA contributors](https://github.com/sebybritez/Bater-a-PRUEBA/tree/Webots_2025a). Their existing code, field and asset contributions retain their original attribution. Competition behavior follows the September 2026 [2027 draft rules](https://junior.robocup.org/wp-content/uploads/2026/09/RCJRescueSimulation2027-draft.pdf), including the five-second contact-tile stop.
+## Third-party assets
 
-## Fork modifications
-
-The additional supervisor, replay, HUD, map-review and interface functionality in this edition is maintained by **Peyman Yousefi**. Custom contributions are identified in the source and described in the README and changelog. Attribution to Peyman Yousefi applies to these modifications, not to the entire upstream project.
-
-## Licence status
-
-At the inspected `v26.1` baseline, upstream includes no repository-wide `LICENSE` or `COPYING` file. **No new blanket licence is applied to this fork.** Public availability should not be read as a new permission grant for upstream code or assets. Existing source and asset notices remain in effect; obtain clarification from the relevant rights holders before redistribution or reuse requiring additional permission.
-
-Bundled third-party interface assets retain their own notices:
-
-- IBM Plex Sans: [SIL Open Font License](game/plugins/robot_windows/MainSupervisorWindow/assets/OFL-IBM-Plex.txt).
-- DSEG: [SIL Open Font License](game/plugins/robot_windows/MainSupervisorWindow/assets/OFL-DSEG.txt).
-- Lucide icons, including inherited Feather notices: [bundled licence](game/plugins/robot_windows/MainSupervisorWindow/assets/LICENSE-Lucide.txt).
-- Original interface fonts: [upstream font licence](game/plugins/robot_windows/MainSupervisorWindow/fonts/LICENSE.txt).
-- Webots models and other upstream assets: retain their embedded source notices.
+- [IBM Plex Sans](game/plugins/robot_windows/MainSupervisorWindow/assets/OFL-IBM-Plex.txt) and [DSEG](game/plugins/robot_windows/MainSupervisorWindow/assets/OFL-DSEG.txt) use the SIL Open Font License.
+- [Open Sans](game/plugins/robot_windows/MainSupervisorWindow/fonts/LICENSE.txt) uses the Apache License 2.0.
+- The [Lucide licence](game/plugins/robot_windows/MainSupervisorWindow/assets/LICENSE-Lucide.txt) includes the Feather icon notices.
+- Webots models and other bundled assets retain the notices in their source files.

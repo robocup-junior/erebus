@@ -1,4 +1,4 @@
-> **Fork contributions:** this edition is maintained by Peyman Yousefi. Report fork-specific issues in [this repository](https://github.com/peymanyousefi3/erebus/issues), include your Webots/Python/OS versions, and run `python scripts/check_customizations.py`. Do not submit private robot controllers, logs or match recordings. Read [NOTICE.md](NOTICE.md) before contributing or reusing code. The original upstream technical guide follows.
+> **Contributing to Erebus:** Report issues in [the official repository](https://github.com/robocup-junior/erebus/issues), include your Webots/Python/OS versions, and run `python scripts/check_customizations.py`. Do not submit private robot controllers, logs or match recordings. Read [NOTICE.md](NOTICE.md) before contributing or reusing code.
 
 # Technical Docs
 

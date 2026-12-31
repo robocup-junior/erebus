@@ -1,6 +1,18 @@
-# Fork changelog
+# Changelog
 
-## 27.0 draft 1
+This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+
+## [Release v27.0.0](https://github.com/robocup-junior/erebus/releases/tag/v27.0.0) - 2026-12-25
+
+- Move Erebus 2027 to Webots R2025a and integrate Match Studio for match control, interactive replays, map review and event export.
+- Track wheel-based battery consumption, increase drain in swamps and replace the battery after a five-second stop on a cyan contact tile.
+- Update victim signs, token reporting and map scoring. Game-info replies now include battery percentage.
+
+See the [2027 release notes](docs/releases/27.0.0.md) for installation and controller compatibility.
+
+## Match Studio previews
+
+### 27.0 draft 1
 
 - Target Webots R2025a, converting every local procedural model to JavaScript templates.
 - Implement supervisor-owned speed-based battery use, cyan contact-tile replacement, swamp energy penalties and depletion termination.
@@ -9,7 +21,7 @@
 - Add native simulator checks for every bundled field, generated sensors, scoring, full matches and remote controllers.
 
 
-## 26.2 Preview 2
+### 26.2 Preview 2
 
 - Recover the missing initial node states in Webots R2023b streaming-mode HTML recordings using the exported scene.
 - Preserve later motion frames, labels, timing and the original simulation-step behavior.
@@ -17,9 +29,9 @@
 - Verify a real streaming match, recording ZIP, direct-file replay and forward/backward seeking on macOS.
 
 
-## Erebus Match Studio 26.2 (unreleased)
+### Erebus Match Studio 26.2 (unreleased)
 
-Independent changes by Peyman Yousefi, based on official Erebus v26.1. See [release notes](docs/releases/26.2-studio.1.md) and [attribution](NOTICE.md).
+Peyman Yousefi developed this preview using Erebus v26.1. See [release notes](docs/releases/26.2-studio.1.md) and [attribution](NOTICE.md).
 
 - Add a first-checkout preparation command that preserves existing robot models.
 - Add automatic HTML replay recording and per-match ZIPs; remove the MP4 recording path.
@@ -30,13 +42,6 @@ Independent changes by Peyman Yousefi, based on official Erebus v26.1. See [rele
 - Preserve Remote mode during unrelated setting changes; repair Docker path transport and pending-start handling.
 
 ---
-
-## Upstream changelog
-
-# Changelog
-All notable changes to this project will be documented in this file
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Release v26.0.0](https://github.com/robocup-junior/erebus/releases/tag/v26.0.0) - 2026-01-27
 

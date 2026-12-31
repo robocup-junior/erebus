@@ -1,4 +1,4 @@
-"""Run the fork's portable regression checks. Requires NumPy and Requests."""
+"""Run the portable regression checks for Erebus. Requires NumPy and Requests."""
 from pathlib import Path
 import subprocess
 import sys
