@@ -1,20 +1,20 @@
 <div align="center">
 
-# Erebus 2027 · Match Studio
+# Erebus 2027
 
-**Match Studio for Webots R2025a · RoboCupJunior Rescue Simulation 2027 draft rules**
+**Official RoboCupJunior Rescue Simulation for Webots R2025a**
 
-[![Edition: 27.0.0](docs/media/badges/edition.svg)](https://github.com/robocup-junior/erebus/releases/tag/v27.0.0) [![Webots R2025a](docs/media/badges/webots.svg)](https://cyberbotics.com/) [![Based on official Erebus 26.1](docs/media/badges/upstream.svg)](https://github.com/robocup-junior/erebus/tree/v26.1) [![Python 3.10](docs/media/badges/python.svg)](#quick-start) [![Licence status](docs/media/badges/license.svg)](NOTICE.md)
+[![Erebus 27.0.0](docs/media/badges/edition.svg)](https://github.com/robocup-junior/erebus/releases/tag/v27.0.0) [![Webots R2025a](docs/media/badges/webots.svg)](https://github.com/cyberbotics/webots/releases/tag/R2025a) [![Python 3.10](docs/media/badges/python.svg)](#quick-start)
 
 <h3><a href="#quick-start">Quick start · Install &amp; run</a></h3>
 
 **[Download 27.0.0](https://github.com/robocup-junior/erebus/releases/download/v27.0.0/Erebus-27.0.0-Webots-R2025a.zip)** · [Release notes](https://github.com/robocup-junior/erebus/releases/tag/v27.0.0)
 
-[Match Studio](#match-studio) · [2027 rules](#2027-rules) · [Branch guide](#branch-guide) · [PDF guide](docs/README-2027.pdf)
+[Match Studio](#match-studio) · [2027 rules](#2027-rules) · [Versions](#versions) · [Support](#support-and-contributions)
 
 </div>
 
-Match Studio brings the **RoboCupJunior Rescue Simulation 2027 draft rules** to the customized Erebus referee interface, with **Webots R2025a** support on Windows, macOS and Linux.
+Erebus is the official simulator for [RoboCupJunior Rescue Simulation](https://junior.robocup.org/rcj-rescue-sim/). Teams program an autonomous robot to explore and map a maze, avoid obstacles and report wall tokens. The 2027 release includes **Match Studio**, the referee interface for running matches, reviewing maps and replaying runs.
 
 <table width="100%">
 <tr>
@@ -62,14 +62,14 @@ Motor-based battery consumption, configurable replacement on cyan tiles, smiley 
 </tr>
 </table>
 
-## Branch guide
+## Versions
 
-Choose the branch that matches your competition and Webots installation.
+Choose the release for your competition season and install the corresponding version of Webots.
 
-| Branch | Rules | Webots | Use this for |
+| Season | Erebus release | Webots | Source |
 | --- | --- | --- | --- |
-| [`2026_webots2023b`](https://github.com/peymanyousefi3/erebus/tree/2026_webots2023b) | 2026 | R2023b | Match Studio 26.2: match supervision, replay and map review. |
-| **[`2027_webots2025a`](https://github.com/peymanyousefi3/erebus/tree/2027_webots2025a)** (this branch) | 2027 draft | R2025a | Match Studio with battery consumption, cyan contact tiles and smiley victims. |
+| 2027 | [v27.0.0](https://github.com/robocup-junior/erebus/releases/tag/v27.0.0) | R2025a | [`2027_WebotsR2025a`](https://github.com/robocup-junior/erebus/tree/2027_WebotsR2025a) |
+| 2026 | [v26.1](https://github.com/robocup-junior/erebus/releases/tag/v26.1) | R2023b | [`v26.1` tag](https://github.com/robocup-junior/erebus/tree/v26.1) |
 
 ![Current 2027 Match Studio supervisor, captured at 360 CSS pixels with setup and match controls](docs/media/supervisor-overview.png)
 
@@ -178,7 +178,7 @@ Recordings and map reviews are saved independently. The recording ZIP contains t
 
 ## 2027 rules
 
-See the [RoboCupJunior Rescue Simulation 2027 draft rules](https://junior.robocup.org/wp-content/uploads/2026/09/RCJRescueSimulation2027-draft.pdf) for the full competition requirements. Key match settings and reporting requirements are summarized below.
+For competition requirements, see the [official RoboCupJunior Rescue Simulation 2027 rules](https://junior.robocup.org/wp-content/uploads/2026/11/RCJRescueSimulation2027-final.pdf). The table below describes the simulator's match settings and reporting behavior.
 
 | Rule area | Match behavior |
 | --- | --- |
@@ -238,7 +238,7 @@ Battery percentage is appended to the original fields. Older readers that requir
 | Software | Version | Download / setup |
 | --- | --- | --- |
 | **Webots** | **R2025a** | [Download](https://github.com/cyberbotics/webots/releases/tag/R2025a) · [Setup](https://cyberbotics.com/doc/guide/installation-procedure?version=R2025a) |
-| **Erebus Match Studio** | **27.0.0** | [Download ZIP](https://github.com/robocup-junior/erebus/releases/download/v27.0.0/Erebus-27.0.0-Webots-R2025a.zip) · [Release notes](https://github.com/robocup-junior/erebus/releases/tag/v27.0.0) |
+| **Erebus** | **27.0.0** | [Download ZIP](https://github.com/robocup-junior/erebus/releases/download/v27.0.0/Erebus-27.0.0-Webots-R2025a.zip) · [Release notes](https://github.com/robocup-junior/erebus/releases/tag/v27.0.0) |
 | **Python** | **3.10 · 64-bit** | [Download](https://www.python.org/downloads/release/python-31011/) · [Select in Webots](https://cyberbotics.com/doc/guide/using-python?version=R2025a) |
 | **Python packages** | [requirements.txt](requirements.txt) | [Install below](#install-python-packages) |
 
@@ -270,20 +270,25 @@ python3.10 -m pip install -r requirements.txt
 3. In **Match Studio → Robot Setup**, load your robot program and robot JSON.
 4. Press **Run match**.
 
-[Example programs](player_controllers/) · [Robot customizer](https://v25.robot.erebus.rcj.cloud/)
+[Example programs](player_controllers/) · [Robot Customizer](https://v25.robot.erebus.rcj.cloud/) · [2027 World Editor](https://world.erebus.rcj.cloud/)
 
 ## Robot configuration
 
 Use the existing robot customizer with a **3,000-point component budget** for this edition.
 
+## Support and contributions
+
+- Report simulator bugs in [Erebus Issues](https://github.com/robocup-junior/erebus/issues). Include your Erebus, Webots and Python versions, your operating system and steps to reproduce the issue.
+- Ask competition and rules questions on the [RoboCupJunior Forum](https://junior.forum.robocup.org/c/robocupjunior-rescue/rescue-simulation/47).
+- Submit simulator changes through [pull requests](https://github.com/robocup-junior/erebus/pulls). See the [technical guide](CONTRIBUTING.md#technical-docs) for the project structure.
+
 ## Credits and licensing
 
-- **Original Erebus:** [RoboCupJunior Erebus maintainers and contributors](https://github.com/robocup-junior/erebus), based on [`v26.1`](https://github.com/robocup-junior/erebus/tree/v26.1).
-- **Fork modifications and maintenance:** [Peyman Yousefi](https://github.com/peymanyousefi3).
-- **2027 reference work:** the official 2027 branch and [sebybritez/Bater-a-PRUEBA contributors](https://github.com/sebybritez/Bater-a-PRUEBA/tree/Webots_2025a).
-- **Simulation platform:** [Cyberbotics Webots](https://cyberbotics.com/).
-- **Interface assets:** IBM Plex Sans and DSEG under their bundled SIL Open Font Licenses; Lucide and inherited Feather notices under the bundled ISC notices. Original fonts and Webots models retain their notices.
+- Erebus is developed by the [RoboCupJunior Erebus maintainers and contributors](https://github.com/robocup-junior/erebus/graphs/contributors).
+- [Peyman Yousefi](https://github.com/peymanyousefi3) developed Match Studio and the fork changes integrated into the official 2027 release. See the [integration pull request](https://github.com/robocup-junior/erebus/pull/23).
+- The 2027 integration draws on earlier Erebus 2027 work and the [Bater-a-PRUEBA battery implementation](https://github.com/sebybritez/Bater-a-PRUEBA/tree/Webots_2025a).
+- [Cyberbotics](https://cyberbotics.com/) develops the Webots simulation platform.
 
-This is an independent edition of Erebus maintained by Peyman Yousefi. See [NOTICE.md](NOTICE.md) and the bundled [asset notices](game/plugins/robot_windows/MainSupervisorWindow/assets/) for licensing and attribution.
+See [NOTICE.md](NOTICE.md) for the original fork's attribution and licensing notices and the [bundled asset notices](game/plugins/robot_windows/MainSupervisorWindow/assets/) for third-party interface assets.
 
-[Changelog](CHANGELOG.md) · [Release notes](https://github.com/robocup-junior/erebus/releases/tag/v27.0.0) · [Contributing](CONTRIBUTING.md) · [Report an issue](https://github.com/robocup-junior/erebus/issues)
+[Erebus website](https://erebus.rcj.cloud/) · [Official releases](https://github.com/robocup-junior/erebus/releases) · [Match Studio development history](CHANGELOG.md)
