@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://erebus.rcj.cloud/docs/"><img src="https://erebus.rcj.cloud/favicon.svg" alt="Erebus documentation" width="96" height="96"></a>
+<a href="https://erebus.rcj.cloud/"><img src="https://erebus.rcj.cloud/favicon.svg" alt="Erebus documentation" width="96" height="96"></a>
 
 # Erebus 2027
 
