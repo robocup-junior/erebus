@@ -6,7 +6,7 @@
 
 [![Erebus 27.0.0](docs/media/badges/edition.svg)](https://github.com/robocup-junior/erebus/releases/tag/v27.0.0) [![Webots R2025a](docs/media/badges/webots.svg)](https://github.com/cyberbotics/webots/releases/tag/R2025a) [![Python 3.10](docs/media/badges/python.svg)](#quick-start)
 
-<h3><a href="#quick-start">Quick start · Install &amp; run</a></h3>
+<h3><a href="https://erebus.rcj.cloud/docs/">Official documentation</a> · <a href="#quick-start">Quick start</a></h3>
 
 **[Download 27.0.0](https://github.com/robocup-junior/erebus/releases/download/v27.0.0/Erebus-27.0.0-Webots-R2025a.zip)** · [Release notes](docs/releases/27.0.0.md) · [PDF guide](docs/README-2027.pdf)
 
@@ -266,6 +266,8 @@ python3.10 -m pip install -r requirements.txt
 **Packages:** [NumPy](https://pypi.org/project/numpy/) · [Requests](https://pypi.org/project/requests/) · [termcolor](https://pypi.org/project/termcolor/) · [overrides](https://pypi.org/project/overrides/) · [Pillow](https://pypi.org/project/pillow/) · [OpenCV](https://pypi.org/project/opencv-python/)
 
 ### Start Erebus
+
+New to Erebus? [Get the starter robot](https://erebus.rcj.cloud/docs/robot/) and follow the [first run tutorial](https://erebus.rcj.cloud/docs/getting-started/).
 
 1. Open a [world file](game/worlds/mapping_example_1_cyan_tiles.wbt) from **game/worlds** in Webots.
 2. If Match Studio does not open automatically, right-click **Main Supervisor** in the Webots toolbar and select **Show Robot Window**. Match Studio opens in your default browser.
