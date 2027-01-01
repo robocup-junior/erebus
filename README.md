@@ -1,5 +1,7 @@
 <div align="center">
 
+<a href="https://erebus.rcj.cloud/docs/"><img src="https://erebus.rcj.cloud/favicon.svg" alt="Erebus documentation" width="96" height="96"></a>
+
 # Erebus 2027
 
 **Official RoboCupJunior Rescue Simulation for Webots R2025a**
